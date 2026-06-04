@@ -4,11 +4,14 @@
 > accessibilité et sécurité** — pilotée par un navigateur réel (Playwright),
 > avec dashboard web, opérations en masse, multi-région et planification.
 
+[![CI](https://github.com/SoCloseSociety/ClickGenerator/actions/workflows/ci.yml/badge.svg)](https://github.com/SoCloseSociety/ClickGenerator/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688)
 ![Playwright](https://img.shields.io/badge/Playwright-1.49-2EAD33)
 ![Tests](https://img.shields.io/badge/tests-78%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-7c5cff)](CONTRIBUTING.md)
+[![GitHub stars](https://img.shields.io/github/stars/SoCloseSociety/ClickGenerator?style=social)](https://github.com/SoCloseSociety/ClickGenerator/stargazers)
 
 ClickGenerator mesure les performances réelles d'un site (Core Web Vitals via la
 lib officielle Google `web-vitals`), audite son SEO et son accessibilité, teste
@@ -122,11 +125,15 @@ Voir [docs/PHASES.md](docs/PHASES.md). Phases 0–5 ✅, dashboard 10 onglets,
 scan serveur/sécurité, bulk, charge asymétrique, Docker + CI. Reste : Next.js
 multi-tenant complet, reporting avancé.
 
-## 🤝 Contribuer
+## 🤝 Contribuer & communauté
 
-Les contributions sont les bienvenues ! Voir [CONTRIBUTING.md](CONTRIBUTING.md)
-et le [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Ouvrez une issue pour discuter
-d'une fonctionnalité avant une grosse PR.
+Les contributions sont les bienvenues ! 🎉
+
+- 👋 **Débuter** : cherchez les issues [`good first issue`](https://github.com/SoCloseSociety/ClickGenerator/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) et [`help wanted`](https://github.com/SoCloseSociety/ClickGenerator/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- 💬 **Échanger** : [Discussions](https://github.com/SoCloseSociety/ClickGenerator/discussions) pour les questions et idées.
+- 🛠️ **Process** : [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md).
+- 🔐 **Sécurité** : signalement privé via [SECURITY.md](SECURITY.md).
+- ⭐ **Un coup de pouce ?** Mettez une étoile au repo, ça aide vraiment à le faire connaître.
 
 ## 🙏 Crédits / dépendances notables
 

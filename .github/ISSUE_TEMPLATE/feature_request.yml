@@ -1,0 +1,29 @@
+name: ✨ Feature request
+description: Proposer une fonctionnalité ou une amélioration
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème / besoin
+      description: Quel problème cette fonctionnalité résout-elle ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Sûreté
+      options:
+        - label: Cette demande respecte l'usage responsable (pas d'offensif non borné — voir SECURITY.md)
+          required: true

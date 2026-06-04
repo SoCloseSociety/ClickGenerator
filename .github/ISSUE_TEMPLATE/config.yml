@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Discussions
+    url: https://github.com/SoCloseSociety/ClickGenerator/discussions
+    about: Questions, idées, entraide — c'est ici.
+  - name: 🔐 Vulnérabilité de sécurité
+    url: https://github.com/SoCloseSociety/ClickGenerator/security/advisories/new
+    about: Signalez une faille en privé (PAS d'issue publique). Voir SECURITY.md.

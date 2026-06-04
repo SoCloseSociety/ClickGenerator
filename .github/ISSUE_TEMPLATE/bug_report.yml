@@ -1,0 +1,52 @@
+name: 🐛 Bug report
+description: Signaler un bug / comportement inattendu
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Merci de chercher d'abord dans les issues existantes 🙏
+  - type: textarea
+    id: what
+    attributes:
+      label: Description du bug
+      description: Que se passe-t-il ?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Commande / endpoint utilisé
+        2. URL ou cible (anonymisée si besoin)
+        3. Résultat observé vs attendu
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / sortie
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "ex: v0.1.0 ou hash de commit"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Zone concernée
+      options:
+        - Engine (API/CLI)
+        - Audit (perf/SEO/a11y)
+        - Load testing / ramp
+        - Scan serveur / sécurité
+        - Dashboard
+        - Scheduler / bulk
+        - Autre
+  - type: input
+    id: env
+    attributes:
+      label: Environnement
+      placeholder: "OS, Python, navigateur"
