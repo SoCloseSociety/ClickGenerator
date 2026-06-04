@@ -1,0 +1,29 @@
+ClickGenerator
+Copyright (c) 2026 SoClose Society
+Licensed under the MIT License (see LICENSE).
+
+This product bundles third-party open-source components. Their respective
+licenses apply to those files.
+
+-------------------------------------------------------------------------------
+Bundled (vendored) browser libraries — engine/app/runner/vendor/
+-------------------------------------------------------------------------------
+
+web-vitals (web-vitals.iife.js)
+  © Google LLC — Apache License 2.0
+  https://github.com/GoogleChrome/web-vitals
+
+axe-core (axe.min.js)
+  © Deque Systems, Inc. — Mozilla Public License 2.0 (MPL-2.0)
+  https://github.com/dequelabs/axe-core
+  Source available at the URL above. The file is included unmodified.
+
+-------------------------------------------------------------------------------
+Python / runtime dependencies (installed via pip, not vendored)
+-------------------------------------------------------------------------------
+
+Playwright (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3), SQLAlchemy (MIT),
+Pydantic (MIT), httpx (BSD-3), Typer (MIT), Loguru (MIT), extruct (BSD-3),
+protego (BSD-3), aiosqlite (MIT), asyncpg (Apache-2.0).
+
+See each project for its full license text.

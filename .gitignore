@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Env / secrets
+.env
+.env.local
+*.env
+
+# Données locales
+engine/storage/screenshots/*
+!engine/storage/screenshots/.gitkeep
+*.sqlite3
+*.db
+
+# Artefacts générés (rapports, captures spécifiques à un client)
+reports/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Playwright
+**/playwright-report/
+**/.playwright/
+
+# Next.js / Node (web/)
+node_modules/
+web/.next/
+web/next-env.d.ts
+*.tsbuildinfo

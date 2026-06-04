@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<title>ClickGenerator — Dashboard</title>
+<style>
+  :root{
+    --bg:#0f1020; --panel:#1a1b35; --panel2:#23244a; --ink:#e9e9f5; --muted:#9a9ac0;
+    --good:#0cce6b; --ni:#ffa400; --poor:#ff4e42; --accent:#6c5ce7; --line:#2c2d52;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Inter,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(90deg,#12123a,#2a1b5e);padding:16px 28px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;margin:0;font-weight:700}
+  header .dot{width:9px;height:9px;border-radius:50%;background:#555}
+  header .dot.ok{background:var(--good);box-shadow:0 0 8px var(--good)}
+  .tabs{display:flex;gap:4px;padding:0 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .tab{padding:13px 18px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-size:14px;font-weight:600}
+  .tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+  main{padding:24px 28px;max-width:1100px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+  label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+  input,select{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:8px;font-size:14px}
+  input[type=text],input[type=url]{min-width:340px}
+  input[type=number]{width:110px}
+  button{background:var(--accent);color:#fff;border:0;padding:11px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px}
+  button:hover{filter:brightness(1.1)} button:disabled{opacity:.5;cursor:wait}
+  .chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+  .chk input{min-width:auto}
+  .panel{display:none} .panel.active{display:block}
+  .cards{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;min-width:140px}
+  .card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase}
+  .card .big{font-size:30px;font-weight:800;margin-top:4px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  .box h3{margin:0 0 12px;font-size:15px}
+  .metrics{display:flex;gap:26px;flex-wrap:wrap}
+  .metric{text-align:center} .metric .v{font-size:26px;font-weight:800} .metric .l{font-size:11px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+  .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-weight:800;color:#08210f;font-size:13px}
+  ul.issues{margin:6px 0;padding-left:18px;font-size:13px;color:#ffd9b3}
+  .muted{color:var(--muted)} .err{color:var(--poor)}
+  .spinner{display:none;margin:16px 0;color:var(--muted)} .spinner.on{display:block}
+  .pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="health"></span>
+  <h1>⚡ ClickGenerator</h1>
+  <span class="pill" id="ver">load testing · monitoring · SEO</span>
+</header>
+<nav class="tabs">
+  <div class="tab active" data-tab="audit">Audit complet</div>
+  <div class="tab" data-tab="site">Audit site</div>
+  <div class="tab" data-tab="load">Test de charge</div>
+  <div class="tab" data-tab="server">Serveur</div>
+  <div class="tab" data-tab="security">Sécurité</div>
+  <div class="tab" data-tab="bulk">Bulk</div>
+  <div class="tab" data-tab="region">Multi-région</div>
+  <div class="tab" data-tab="clients">Clients</div>
+  <div class="tab" data-tab="schedule">Planification</div>
+  <div class="tab" data-tab="history">Historique</div>
+</nav>
+<main>
+
+  <!-- AUDIT -->
+  <section class="panel active" id="p-audit">
+    <div class="row">
+      <div><label>URL à auditer</label><input type="url" id="a-url" placeholder="https://exemple.com" value="https://example.com"></div>
+      <div class="chk"><input type="checkbox" id="a-a11y" checked><label style="margin:0">Accessibilité</label></div>
+      <div class="chk"><input type="checkbox" id="a-links" checked><label style="margin:0">Liens cassés</label></div>
+      <button onclick="runAudit()">Auditer</button>
+    </div>
+    <div class="spinner" id="a-spin">⏳ Audit en cours (perf + SEO + a11y, ~5-10s)…</div>
+    <div id="a-out"></div>
+  </section>
+
+  <!-- SITE -->
+  <section class="panel" id="p-site">
+    <div class="row">
+      <div><label>URL de départ</label><input type="url" id="s-url" placeholder="https://exemple.com"></div>
+      <div><label>Pages max</label><input type="number" id="s-pages" value="5" min="1" max="50"></div>
+      <button onclick="runSite()">Auditer le site</button>
+      <button type="button" style="background:#23244a;border:1px solid var(--accent)" onclick="downloadPdf()">📑 Rapport PDF</button>
+    </div>
+    <div class="spinner" id="s-spin">⏳ Audit multi-pages en cours (peut prendre 1-2 min)…</div>
+    <div id="s-out"></div>
+  </section>
+
+  <!-- LOAD -->
+  <section class="panel" id="p-load">
+    <div class="row">
+      <div><label>URL (cible autorisée)</label><input type="url" id="l-url" placeholder="https://exemple.com"></div>
+      <div><label>Concurrence</label><input type="number" id="l-c" value="10" min="1" max="200"></div>
+      <div><label>Requêtes</label><input type="number" id="l-n" value="100" min="1" max="100000"></div>
+      <button onclick="runLoad()">Lancer la charge</button>
+      <button type="button" style="background:#23244a;border:1px solid var(--accent)" onclick="runRamp()">📈 Profil progressif (asymétrique)</button>
+    </div>
+    <div class="note">⚠️ Uniquement sur des cibles que vous êtes autorisé à tester. Le profil progressif monte la charge par paliers (1→50) pour trouver le point de rupture.</div>
+    <div class="spinner" id="l-spin">⏳ Test de charge en cours…</div>
+    <div id="l-out"></div>
+  </section>
+
+  <!-- SERVER -->
+  <section class="panel" id="p-server">
+    <div class="row">
+      <div><label>URL</label><input type="url" id="sv-url" placeholder="https://exemple.com"></div>
+      <button onclick="runServer()">Scanner le serveur</button>
+    </div>
+    <div class="note">Couche serveur : TLS/certificat, en-têtes de sécurité, compression, HTTP/2, redirections, temps de réponse.</div>
+    <div class="spinner" id="sv-spin">⏳ Scan serveur…</div>
+    <div id="sv-out"></div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="panel" id="p-security">
+    <div class="row">
+      <div><label>URL (cible autorisée)</label><input type="url" id="se-url" placeholder="https://exemple.com"></div>
+      <button onclick="runSecurity()">Audit sécurité</button>
+    </div>
+    <div class="note">🛡️ Défensif / lecture seule : TLS, en-têtes de sécurité, cookies, fichiers sensibles exposés, divulgation de version → grade A→F. Cibles autorisées uniquement.</div>
+    <div class="spinner" id="se-spin">⏳ Audit sécurité…</div>
+    <div id="se-out"></div>
+  </section>
+
+  <!-- BULK -->
+  <section class="panel" id="p-bulk">
+    <div class="box">
+      <h3>Opération en masse</h3>
+      <div class="row">
+        <div><label>Type</label><select id="bk-kind">
+          <option value="audit">Audit complet</option>
+          <option value="server">Scan serveur</option>
+          <option value="perf">Perf seule</option></select></div>
+        <div><label>Concurrence</label><input type="number" id="bk-c" value="4" min="1" max="32"></div>
+        <div><label>ou Projet ID</label><input type="number" id="bk-proj" placeholder="(optionnel)"></div>
+        <button onclick="runBulk()">Lancer le bulk</button>
+      </div>
+      <label>URLs (une par ligne)</label>
+      <textarea id="bk-urls" rows="5" style="width:100%;max-width:560px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px" placeholder="https://site1.com&#10;https://site2.com/page"></textarea>
+    </div>
+    <div class="spinner" id="bk-spin">⏳ Traitement en masse…</div>
+    <div id="bk-out"></div>
+  </section>
+
+  <!-- REGION -->
+  <section class="panel" id="p-region">
+    <div class="box">
+      <h3>Régions configurées</h3>
+      <div id="r-list" class="muted">chargement…</div>
+      <div class="row" style="margin-top:14px">
+        <div><label>Code</label><input type="text" id="r-code" style="min-width:120px" placeholder="eu-west"></div>
+        <div><label>Nom</label><input type="text" id="r-name" style="min-width:160px" placeholder="Europe Ouest"></div>
+        <div><label>Proxy (optionnel)</label><input type="text" id="r-proxy" style="min-width:200px" placeholder="http://host:port"></div>
+        <button onclick="addRegion()">Ajouter</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Comparer une URL entre régions</h3>
+      <div class="row">
+        <div><label>URL</label><input type="url" id="r-url" placeholder="https://exemple.com"></div>
+        <button onclick="runCompare()">Comparer</button>
+      </div>
+      <div class="spinner" id="r-spin">⏳ Mesure depuis chaque région…</div>
+      <div id="r-out"></div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="panel" id="p-clients">
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div class="box" style="flex:1;min-width:260px">
+        <h3>Clients</h3>
+        <div class="row">
+          <div><label>Nom</label><input type="text" id="c-name" style="min-width:160px" placeholder="Client SAS"></div>
+          <button onclick="addClient()">+ Client</button>
+        </div>
+        <div id="c-list" class="muted">…</div>
+      </div>
+      <div class="box" style="flex:1;min-width:260px">
+        <h3>Projets <span id="c-sel" class="pill"></span></h3>
+        <div class="row">
+          <div><label>Nom du projet</label><input type="text" id="pj-name" style="min-width:140px" placeholder="Site vitrine"></div>
+          <div><label>URL de base</label><input type="text" id="pj-url" style="min-width:160px" placeholder="https://…"></div>
+          <button onclick="addProject()">+ Projet</button>
+        </div>
+        <div id="pj-list" class="muted">← choisis un client</div>
+      </div>
+      <div class="box" style="flex:1;min-width:260px">
+        <h3>Cibles <span id="pj-sel" class="pill"></span></h3>
+        <div class="row">
+          <div><label>URL</label><input type="url" id="tg-url" style="min-width:160px" placeholder="https://…/page"></div>
+          <div><label>Label</label><input type="text" id="tg-label" style="min-width:100px" placeholder="Accueil"></div>
+          <button onclick="addTarget()">+ Cible</button>
+        </div>
+        <div id="tg-list" class="muted">← choisis un projet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="panel" id="p-schedule">
+    <div class="box">
+      <h3>Nouvelle planification</h3>
+      <div class="row">
+        <div><label>URL</label><input type="url" id="sc-url" style="min-width:240px" placeholder="https://exemple.com"></div>
+        <div><label>Type</label><select id="sc-kind"><option value="audit">Audit complet</option><option value="perf">Perf seule</option><option value="site">Audit site</option></select></div>
+        <div><label>Intervalle (min)</label><input type="number" id="sc-int" value="1440" min="5" max="43200"></div>
+        <button onclick="addSchedule()">Planifier</button>
+      </div>
+      <div class="note">Le 1er passage a lieu au prochain tick (~30s), puis selon l'intervalle. 1440 min = 1×/jour.</div>
+    </div>
+    <div class="box"><h3>Planifications</h3><div id="sc-list" class="muted">…</div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="p-history">
+    <div class="row">
+      <button onclick="loadHistory()">↻ Rafraîchir</button>
+      <a href="/runs/export.csv"><button type="button">⬇ Exporter CSV</button></a>
+    </div>
+    <div id="h-out" class="muted">chargement…</div>
+  </section>
+
+</main>
+<script>
+const $ = (id)=>document.getElementById(id);
+const fmt = (v,u='ms',d=0)=> v==null?'—':(u===''?v.toFixed(d):v.toFixed(d)+' '+u);
+const RC = {good:'#0cce6b','needs-improvement':'#ffa400',poor:'#ff4e42'};
+function scoreColor(s){ return s==null?'#888':s>=90?'#0cce6b':s>=50?'#ffa400':'#ff4e42'; }
+function badge(s){ return `<span class="badge" style="background:${scoreColor(s)}">${s==null?'—':s}</span>`; }
+function mcell(l,v,rating,u='ms',d=0){
+  const c = RC[rating]||'#bbb';
+  return `<div class="metric"><div class="v" style="color:${c}">${fmt(v,u,d)}</div><div class="l">${l}</div></div>`;
+}
+async function api(path, body){
+  const opt = body? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  if(!r.ok){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120)); }
+  return r.json();
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); $('p-'+t.dataset.tab).classList.add('active');
+  if(t.dataset.tab==='region') loadRegions();
+  if(t.dataset.tab==='history') loadHistory();
+  if(t.dataset.tab==='clients') loadClients();
+  if(t.dataset.tab==='schedule') loadSchedules();
+});
+
+// Health
+api('/health').then(h=>{ $('health').classList.add('ok'); $('ver').textContent='v'+h.version+' · '+h.browser; }).catch(()=>{});
+
+// AUDIT
+function renderAudit(a){
+  const m=a.perf, r=a.perf_rating, rm=(r.metrics||{});
+  let h = `<div class="box"><h3>${a.ok?'✅':'❌'} ${a.url} — Performance ${badge(r.score)}</h3>
+    <div class="metrics">
+      ${mcell('LCP',m.lcp_ms,rm.lcp)}${mcell('INP',m.inp_ms,rm.inp)}
+      ${mcell('CLS',m.cls,rm.cls,'',3)}${mcell('TTFB',m.ttfb_ms,rm.ttfb)}
+      ${mcell('FCP',m.fcp_ms,rm.fcp)}${mcell('Load',m.load_ms,null)}
+    </div></div>`;
+  if(a.seo){ const s=a.seo, meta=s.meta;
+    h += `<div class="box"><h3>SEO on-page ${badge(s.score)}</h3>
+      <table>
+       <tr><th>Title</th><td>${(meta.title||'—')} <span class="muted">(${meta.title_length}c)</span></td></tr>
+       <tr><th>Description</th><td>${meta.description_length}c</td></tr>
+       <tr><th>Canonical</th><td>${meta.canonical?'oui':'<span class="err">NON</span>'}</td></tr>
+       <tr><th>H1 / lang</th><td>${meta.h1_count} / ${meta.lang||'—'}</td></tr>
+       <tr><th>Données structurées</th><td>${(s.structured_data.json_ld_types||[]).join(', ')||'aucune'}</td></tr>
+       <tr><th>OpenGraph / hreflang</th><td>${Object.keys(s.structured_data.open_graph||{}).length} balises / ${(s.hreflang||[]).length}</td></tr>
+       <tr><th>robots.txt / sitemaps</th><td>${s.robots.fetched?'trouvé':'absent'} / ${(s.robots.sitemaps||[]).length}</td></tr>
+       <tr><th>Liens (cassés)</th><td>${s.links.total} (${(s.links.broken||[]).length})</td></tr>
+      </table>`;
+    if(s.issues && s.issues.length) h += `<p class="muted">Problèmes :</p><ul class="issues">${s.issues.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    h += `</div>`;
+  }
+  if(a.a11y && a.a11y.available){ const x=a.a11y;
+    const imp = Object.entries(x.by_impact||{}).map(([k,v])=>`${k}: ${v}`).join(', ')||'aucune';
+    h += `<div class="box"><h3>Accessibilité (axe-core / WCAG)</h3>
+      <p>${x.violations_total} nœud(s) — ${imp}</p>
+      <ul class="issues">${(x.top||[]).map(v=>`<li>[${v.impact}] ${v.id} (${v.nodes}) — ${v.help}</li>`).join('')||'<li>Aucune violation ✅</li>'}</ul></div>`;
+  }
+  $('a-out').innerHTML = h;
+}
+async function runAudit(){
+  const btn=event.target; btn.disabled=true; $('a-spin').classList.add('on'); $('a-out').innerHTML='';
+  try{ renderAudit(await api('/audit',{url:$('a-url').value,a11y:$('a-a11y').checked,check_links:$('a-links').checked,max_links:30})); }
+  catch(e){ $('a-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('a-spin').classList.remove('on'); }
+}
+
+// SITE
+async function runSite(){
+  const btn=event.target; btn.disabled=true; $('s-spin').classList.add('on'); $('s-out').innerHTML='';
+  try{
+    const a=await api('/site-audit',{url:$('s-url').value,max_pages:+$('s-pages').value,max_links:25,a11y:true});
+    const s=a.summary;
+    let h=`<div class="cards">
+      <div class="card"><div class="lbl">Pages</div><div class="big">${s.pages_audited}</div></div>
+      <div class="card"><div class="lbl">Perf moy.</div><div class="big" style="color:${scoreColor(s.avg_perf_score)}">${s.avg_perf_score??'—'}</div></div>
+      <div class="card"><div class="lbl">SEO moy.</div><div class="big" style="color:${scoreColor(s.avg_seo_score)}">${s.avg_seo_score??'—'}</div></div>
+      <div class="card"><div class="lbl">Violations a11y</div><div class="big">${s.total_a11y_violations}</div></div>
+      <div class="card"><div class="lbl">Liens cassés</div><div class="big">${s.total_broken_links}</div></div>
+    </div><div class="box"><h3>Pages auditées</h3><table><tr><th>URL</th><th>Perf</th><th>SEO</th><th>a11y</th></tr>
+      ${a.pages.map(p=>`<tr><td>${p.url}</td><td>${badge(p.perf_rating.score)}</td><td>${badge(p.seo?p.seo.score:null)}</td><td>${p.a11y?p.a11y.violations_total:'—'}</td></tr>`).join('')}
+    </table></div>`;
+    $('s-out').innerHTML=h;
+  }catch(e){ $('s-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('s-spin').classList.remove('on'); }
+}
+
+// LOAD
+async function runLoad(){
+  const btn=event.target; btn.disabled=true; $('l-spin').classList.add('on'); $('l-out').innerHTML='';
+  try{
+    const r=await api('/loadtest',{url:$('l-url').value,concurrency:+$('l-c').value,requests:+$('l-n').value});
+    $('l-out').innerHTML=`<div class="cards">
+      <div class="card"><div class="lbl">Débit</div><div class="big">${r.throughput_rps}<span style="font-size:13px"> req/s</span></div></div>
+      <div class="card"><div class="lbl">Succès</div><div class="big" style="color:${r.success_rate>=0.99?'#0cce6b':'#ffa400'}">${(r.success_rate*100).toFixed(1)}%</div></div>
+      <div class="card"><div class="lbl">Requêtes</div><div class="big">${r.total_requests}</div></div>
+      <div class="card"><div class="lbl">Erreurs</div><div class="big">${r.failed}</div></div>
+    </div><div class="box"><h3>Latence (ms) · ${r.duration_s}s · c=${r.concurrency}</h3>
+      <div class="metrics">
+        <div class="metric"><div class="v">${r.latency_min_ms}</div><div class="l">min</div></div>
+        <div class="metric"><div class="v">${r.latency_p50_ms}</div><div class="l">p50</div></div>
+        <div class="metric"><div class="v" style="color:#ffa400">${r.latency_p95_ms}</div><div class="l">p95</div></div>
+        <div class="metric"><div class="v" style="color:#ff4e42">${r.latency_p99_ms}</div><div class="l">p99</div></div>
+        <div class="metric"><div class="v">${r.latency_max_ms}</div><div class="l">max</div></div>
+        <div class="metric"><div class="v">${r.latency_mean_ms}</div><div class="l">moy</div></div>
+      </div><p class="muted">Statuts : ${JSON.stringify(r.status_distribution)}</p></div>`;
+  }catch(e){ $('l-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('l-spin').classList.remove('on'); }
+}
+
+// RAMP (charge progressive / asymétrique)
+async function runRamp(){
+  const btn=event.target; btn.disabled=true; $('l-spin').classList.add('on'); $('l-out').innerHTML='';
+  try{
+    const r=await api('/loadtest/ramp',{url:$('l-url').value});
+    const rows=r.steps.map(s=>`<tr>
+      <td>${s.concurrency}</td><td>${s.requests}</td><td>${s.throughput_rps}</td>
+      <td>${fmt(s.latency_p50_ms)}</td><td style="color:#ffa400">${fmt(s.latency_p95_ms)}</td>
+      <td style="color:#ff4e42">${fmt(s.latency_p99_ms)}</td>
+      <td>${(s.success_rate*100).toFixed(0)}%</td>
+      <td>${s.degradation_x?(s.degradation_x+'×'):'—'}</td></tr>`).join('');
+    const knee = r.knee_concurrency
+      ? `<span class="badge" style="background:#ff4e42">⚠️ genou ~${r.knee_concurrency} req//</span>`
+      : `<span class="badge" style="background:#0cce6b">pas de rupture</span>`;
+    $('l-out').innerHTML=`<div class="box"><h3>Profil de charge progressif ${knee}</h3>
+      <table><tr><th>Concur.</th><th>Req</th><th>RPS</th><th>p50</th><th>p95</th><th>p99</th><th>Succès</th><th>Dégrad.</th></tr>${rows}</table>
+      <p class="muted">Débit max : <b>${r.max_throughput_rps}</b> req/s · asymétrie p95 max/min : <b>${r.asymmetry_ratio}×</b></p>
+      <p>🛡️ Défense : ${r.defense_detected?('<b style="color:#0cce6b">active</b> — '):('<b style="color:#ffa400">non détectée</b> — ')}${r.defense_signal||''}</p>
+      <p>➜ ${r.verdict}</p></div>`;
+  }catch(e){ $('l-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('l-spin').classList.remove('on'); }
+}
+
+// REGIONS
+async function loadRegions(){
+  try{ const rs=await api('/regions');
+    $('r-list').innerHTML = rs.length? `<table><tr><th>Code</th><th>Nom</th><th>Proxy</th><th>État</th></tr>
+      ${rs.map(r=>`<tr><td>${r.code}</td><td>${r.name}</td><td>${r.proxy_url||'(direct)'}</td><td>${r.enabled?'✅':'⏸️'}</td></tr>`).join('')}</table>`
+      : '<span class="muted">Aucune région. Ajoutez-en une ci-dessous.</span>';
+  }catch(e){ $('r-list').innerHTML=`<span class="err">${e.message}</span>`; }
+}
+async function addRegion(){
+  try{ await api('/regions',{code:$('r-code').value,name:$('r-name').value,proxy_url:$('r-proxy').value||null,enabled:true});
+    $('r-code').value=$('r-name').value=$('r-proxy').value=''; loadRegions();
+  }catch(e){ alert(e.message); }
+}
+async function runCompare(){
+  const btn=event.target; btn.disabled=true; $('r-spin').classList.add('on'); $('r-out').innerHTML='';
+  try{
+    const c=await api('/runs/multi-region',{url:$('r-url').value,region_codes:[],repeats:1});
+    if(!c.regions.length){ $('r-out').innerHTML='<p class="muted">Aucune région active.</p>'; return; }
+    $('r-out').innerHTML=`<table><tr><th>Région</th><th>IP sortante</th><th>HTTP</th><th>TTFB</th><th>LCP</th><th>Score</th></tr>
+      ${c.regions.map(r=>`<tr><td>${r.region_code}</td><td>${r.outbound_ip||'—'}</td><td>${r.ok?(r.http_status||'—'):'<span class=err>ERR</span>'}</td><td>${fmt(r.ttfb_ms)}</td><td>${fmt(r.lcp_ms)}</td><td>${badge(r.score)}</td></tr>`).join('')}
+      </table><p class="muted">⚡ ${c.fastest_region||'—'} le plus rapide · 🐌 ${c.slowest_region||'—'} le plus lent · écart LCP ${fmt(c.lcp_spread_ms)}</p>`;
+  }catch(e){ $('r-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('r-spin').classList.remove('on'); }
+}
+
+// SECURITY SCAN
+const _SEVCOLOR={critical:'#ff4e42',high:'#ff7a42',medium:'#ffa400',low:'#4aa3ff',info:'#888'};
+function gradeColor(g){ return ({A:'#0cce6b',B:'#7ed957',C:'#ffa400',D:'#ff7a42',E:'#ff4e42',F:'#ff4e42'})[g]||'#888'; }
+async function runSecurity(){
+  const btn=event.target; btn.disabled=true; $('se-spin').classList.add('on'); $('se-out').innerHTML='';
+  try{
+    const r=await api('/security-scan',{url:$('se-url').value});
+    if(r.error){ $('se-out').innerHTML=`<div class="box err">${r.error}</div>`; return; }
+    const sh=Object.entries(r.headers_present).map(([k,v])=>`<span class="pill" style="background:${v?'#0cce6b33':'#ff4e4233'};color:${v?'#0cce6b':'#ff4e42'}">${v?'✓':'✗'} ${k}</span>`).join(' ');
+    const exposed = r.exposed_paths.length? `<tr><th>⚠️ Exposés</th><td style="color:#ff4e42">${r.exposed_paths.join(', ')}</td></tr>`:'';
+    $('se-out').innerHTML=`<div class="cards">
+      <div class="card"><div class="lbl">Grade sécurité</div><div class="big" style="color:${gradeColor(r.grade)}">${r.grade}</div></div>
+      <div class="card"><div class="lbl">Score</div><div class="big">${r.score}</div></div>
+      <div class="card"><div class="lbl">TLS</div><div class="big" style="font-size:18px">${r.tls_version||'—'}${r.weak_tls_supported?' ⚠️':''}</div></div>
+      <div class="card"><div class="lbl">security.txt</div><div class="big" style="font-size:20px">${r.has_security_txt?'oui':'non'}</div></div>
+    </div><div class="box"><h3>Détails</h3><table>
+      <tr><th>Certificat</th><td>${r.cert_days_left!=null?(r.cert_days_left+'j · '+(r.cert_issuer||'')):'—'}</td></tr>
+      <tr><th>TLS faible (≤1.1)</th><td>${r.weak_tls_supported?'<span class="err">OUI</span>':'non'}</td></tr>
+      <tr><th>Serveur / version</th><td>${r.server_banner||'—'} ${r.powered_by?('· '+r.powered_by):''}</td></tr>
+      <tr><th>Cookies</th><td>${r.cookies.map(c=>c.name+(c.secure?' 🔒':'')+(c.http_only?' H':'')).join(', ')||'—'}</td></tr>
+      ${exposed}
+      <tr><th>En-têtes</th><td>${sh}</td></tr>
+    </table>
+    <p class="muted">${r.findings.length} constat(s) :</p>
+    <ul class="issues">${r.findings.map(f=>`<li style="color:${_SEVCOLOR[f.severity]||'#ccc'}">[${f.severity}] ${f.message}${f.detail?(' — '+f.detail):''}</li>`).join('')}</ul></div>`;
+  }catch(e){ $('se-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('se-spin').classList.remove('on'); }
+}
+
+// PDF report (audit site)
+async function downloadPdf(){
+  const url=$('s-url').value; if(!url){alert('Renseigne une URL');return;}
+  const btn=event.target; btn.disabled=true; $('s-spin').classList.add('on');
+  try{
+    const resp=await fetch('/site-audit/pdf',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url,max_pages:+$('s-pages').value,max_links:25,a11y:true})});
+    if(!resp.ok){ throw new Error('HTTP '+resp.status); }
+    const blob=await resp.blob();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='clickgen-report.pdf'; a.click();
+  }catch(e){ alert(e.message); }
+  finally{ btn.disabled=false; $('s-spin').classList.remove('on'); }
+}
+
+// SERVER SCAN
+async function runServer(){
+  const btn=event.target; btn.disabled=true; $('sv-spin').classList.add('on'); $('sv-out').innerHTML='';
+  try{
+    const r=await api('/server-scan',{url:$('sv-url').value});
+    if(r.error){ $('sv-out').innerHTML=`<div class="box err">${r.error}</div>`; return; }
+    const t=r.tls;
+    const tls = t.https ? (t.valid?`✅ valide · expire dans ${t.days_until_expiry}j · ${t.issuer||''}`:'🔴 invalide') : '🔴 pas de HTTPS';
+    const sh = Object.entries(r.security_headers).map(([k,v])=>`<span class="pill" style="background:${v?'#0cce6b33':'#ff4e4233'};color:${v?'#0cce6b':'#ff4e42'}">${v?'✓':'✗'} ${k}</span>`).join(' ');
+    $('sv-out').innerHTML=`<div class="cards">
+      <div class="card"><div class="lbl">Score serveur</div><div class="big" style="color:${scoreColor(r.score)}">${r.score}</div></div>
+      <div class="card"><div class="lbl">Temps réponse</div><div class="big">${r.response_time_ms}<span style="font-size:13px">ms</span></div></div>
+      <div class="card"><div class="lbl">HTTP</div><div class="big" style="font-size:20px">${r.http_version||'—'}</div></div>
+      <div class="card"><div class="lbl">Sécurité headers</div><div class="big">${r.security_score}</div></div>
+    </div><div class="box"><h3>Détails</h3><table>
+      <tr><th>Statut</th><td>${r.status} · ${r.redirects} redirection(s)</td></tr>
+      <tr><th>Serveur</th><td>${r.server||'—'} ${r.powered_by?('· '+r.powered_by):''}</td></tr>
+      <tr><th>Compression</th><td>${r.content_encoding||'<span class="err">aucune</span>'}</td></tr>
+      <tr><th>Poids réponse</th><td>${r.response_bytes} o</td></tr>
+      <tr><th>TLS</th><td>${tls}</td></tr>
+      <tr><th>En-têtes sécurité</th><td>${sh}</td></tr>
+    </table>${r.issues.length?('<p class="muted">Problèmes :</p><ul class="issues">'+r.issues.map(i=>`<li>${i}</li>`).join('')+'</ul>'):''}</div>`;
+  }catch(e){ $('sv-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('sv-spin').classList.remove('on'); }
+}
+
+// BULK
+async function runBulk(){
+  const btn=event.target; btn.disabled=true; $('bk-spin').classList.add('on'); $('bk-out').innerHTML='';
+  const urls=$('bk-urls').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const body={kind:$('bk-kind').value, concurrency:+$('bk-c').value, urls};
+  if($('bk-proj').value) body.project_id=+$('bk-proj').value;
+  try{
+    const r=await api('/bulk',body);
+    $('bk-out').innerHTML=`<div class="cards">
+      <div class="card"><div class="lbl">Total</div><div class="big">${r.total}</div></div>
+      <div class="card"><div class="lbl">OK</div><div class="big" style="color:#0cce6b">${r.ok}</div></div>
+      <div class="card"><div class="lbl">Échecs</div><div class="big" style="color:${r.failed?'#ff4e42':'#888'}">${r.failed}</div></div>
+      <div class="card"><div class="lbl">Score moyen</div><div class="big" style="color:${scoreColor(r.avg_score)}">${r.avg_score??'—'}</div></div>
+    </div><div class="box"><table><tr><th>URL</th><th>État</th><th>Score</th>${r.kind==='audit'?'<th>SEO</th>':''}<th>Erreur</th></tr>
+      ${r.items.map(i=>`<tr><td>${i.url.slice(0,50)}</td><td>${i.ok?'✅':'❌'}</td><td>${badge(i.score)}</td>${r.kind==='audit'?('<td>'+badge(i.seo_score)+'</td>'):''}<td class="muted">${i.error||''}</td></tr>`).join('')}
+    </table></div>`;
+  }catch(e){ $('bk-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ btn.disabled=false; $('bk-spin').classList.remove('on'); }
+}
+
+// CLIENTS / PROJETS / CIBLES
+let curClient=null, curProject=null;
+async function loadClients(){
+  try{ const cs=await api('/clients');
+    $('c-list').innerHTML = cs.length? cs.map(c=>`<div style="padding:6px 0;cursor:pointer;border-bottom:1px solid var(--line)" onclick="selClient(${c.id},'${c.name.replace(/'/g,"")}')">📁 ${c.name} <span class="muted">(${c.slug})</span></div>`).join('')
+      : '<span class="muted">Aucun client.</span>';
+  }catch(e){ $('c-list').innerHTML=`<span class="err">${e.message}</span>`; }
+}
+async function addClient(){
+  try{ await api('/clients',{name:$('c-name').value}); $('c-name').value=''; loadClients(); }
+  catch(e){ alert(e.message); }
+}
+async function selClient(id,name){ curClient=id; $('c-sel').textContent=name; loadProjects(); }
+async function loadProjects(){
+  if(!curClient){return;}
+  try{ const ps=await api('/projects?client_id='+curClient);
+    $('pj-list').innerHTML = ps.length? ps.map(p=>`<div style="padding:6px 0;cursor:pointer;border-bottom:1px solid var(--line)" onclick="selProject(${p.id},'${p.name.replace(/'/g,"")}')">🗂️ ${p.name} <span class="muted">${p.base_url||''}</span></div>`).join('')
+      : '<span class="muted">Aucun projet.</span>';
+  }catch(e){ $('pj-list').innerHTML=`<span class="err">${e.message}</span>`; }
+}
+async function addProject(){
+  if(!curClient){alert('Choisis un client');return;}
+  try{ await api('/projects',{client_id:curClient,name:$('pj-name').value,base_url:$('pj-url').value||null}); $('pj-name').value=$('pj-url').value=''; loadProjects(); }
+  catch(e){ alert(e.message); }
+}
+async function selProject(id,name){ curProject=id; $('pj-sel').textContent=name; loadTargets(); }
+async function loadTargets(){
+  if(!curProject){return;}
+  try{ const ts=await api('/targets?project_id='+curProject);
+    $('tg-list').innerHTML = ts.length? ts.map(t=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">🎯 ${t.label||t.url}<br><span class="muted" style="font-size:11px">${t.url}</span> <button type="button" style="padding:3px 10px;font-size:12px" onclick="auditTarget('${t.url.replace(/'/g,"")}',${t.id})">Auditer</button></div>`).join('')
+      : '<span class="muted">Aucune cible.</span>';
+  }catch(e){ $('tg-list').innerHTML=`<span class="err">${e.message}</span>`; }
+}
+async function addTarget(){
+  if(!curProject){alert('Choisis un projet');return;}
+  try{ await api('/targets',{project_id:curProject,url:$('tg-url').value,label:$('tg-label').value||null}); $('tg-url').value=$('tg-label').value=''; loadTargets(); }
+  catch(e){ alert(e.message); }
+}
+async function auditTarget(url){
+  document.querySelector('.tab[data-tab="audit"]').click();
+  $('a-url').value=url; $('a-spin').classList.add('on'); $('a-out').innerHTML='';
+  try{ renderAudit(await api('/audit',{url,a11y:true,check_links:true,max_links:30})); }
+  catch(e){ $('a-out').innerHTML=`<div class="box err">${e.message}</div>`; }
+  finally{ $('a-spin').classList.remove('on'); }
+}
+
+// PLANIFICATION
+async function loadSchedules(){
+  try{ const ss=await api('/schedules');
+    $('sc-list').innerHTML = ss.length? `<table><tr><th>#</th><th>URL</th><th>Type</th><th>Interv.</th><th>État</th><th>Dernier</th><th>Prochain</th><th></th></tr>
+      ${ss.map(s=>`<tr><td>${s.id}</td><td>${s.url.slice(0,40)}</td><td>${s.kind}</td><td>${s.interval_minutes}m</td>
+        <td>${s.enabled?'✅':'⏸️'}</td><td class="muted">${(s.last_run_at||'—').replace('T',' ').slice(0,16)}</td>
+        <td class="muted">${(s.next_run_at||'dès que possible').replace('T',' ').slice(0,16)}</td>
+        <td><button type="button" style="padding:2px 8px;font-size:12px" onclick="runSched(${s.id})">▶</button>
+            <button type="button" style="padding:2px 8px;font-size:12px;background:#444" onclick="toggleSched(${s.id})">⏯</button>
+            <button type="button" style="padding:2px 8px;font-size:12px;background:#a33" onclick="delSched(${s.id})">✕</button></td></tr>`).join('')}</table>`
+      : '<span class="muted">Aucune planification.</span>';
+  }catch(e){ $('sc-list').innerHTML=`<span class="err">${e.message}</span>`; }
+}
+async function addSchedule(){
+  try{ await api('/schedules',{url:$('sc-url').value,kind:$('sc-kind').value,interval_minutes:+$('sc-int').value,enabled:true});
+    $('sc-url').value=''; loadSchedules();
+  }catch(e){ alert(e.message); }
+}
+async function runSched(id){ try{ await api('/schedules/'+id+'/run-now',{}); alert('Audit lancé ✅'); loadSchedules(); }catch(e){ alert(e.message); } }
+async function toggleSched(id){ try{ await api('/schedules/'+id+'/toggle',{}); loadSchedules(); }catch(e){ alert(e.message); } }
+async function delSched(id){ if(!confirm('Supprimer ?'))return; try{ await fetch('/schedules/'+id,{method:'DELETE'}); loadSchedules(); }catch(e){ alert(e.message); } }
+
+// HISTORY
+async function loadHistory(){
+  try{ const rs=await api('/runs?limit=50');
+    $('h-out').innerHTML = rs.length? `<div class="box"><table><tr><th>#</th><th>URL</th><th>Statut</th><th>HTTP</th><th>LCP</th><th>CLS</th><th>TTFB</th><th>Passes</th><th>Date</th></tr>
+      ${rs.map(r=>`<tr><td>${r.id}</td><td>${r.url.slice(0,48)}</td><td>${r.status==='success'?'✅':'❌'}</td><td>${r.http_status||'—'}</td><td>${fmt(r.lcp_ms)}</td><td>${fmt(r.cls,'',3)}</td><td>${fmt(r.ttfb_ms)}</td><td>${r.samples}</td><td class="muted">${(r.created_at||'').replace('T',' ').slice(0,16)}</td></tr>`).join('')}
+      </table></div>` : '<span class="muted">Aucun run pour l\'instant.</span>';
+  }catch(e){ $('h-out').innerHTML=`<span class="err">${e.message}</span>`; }
+}
+</script>
+</body>
+</html>
